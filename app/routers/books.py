@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import get_db, require_librarian
 from app.models import Book, User
-from app.schemas import BookOut, BookCreate
+from app.schemas import BookOut, BookCreate, BookUpdate
 
 router = APIRouter(prefix="/books", tags=["books"])
 
@@ -46,4 +46,16 @@ def create_book(data:BookCreate, db:Session=Depends(get_db),librarian:User=Depen
     db.add(book)
     db.commit()
     db.refresh(book)
+    return book
+
+
+@router.patch("/{book_id}",response_model=BookOut,status_code=status.HTTP_201_UPDATED)
+def update_book(book_id:int,data: BookUpdate, db: Session=Depends(get_db),librarian:User=Depends(require_librarian)):
+    book = get_book_or_404(db,book_id)
+    if data.title is not None:
+        book.title = data.title
+    if data.author is not None:
+        book.author = data.author
+    db.commit()
+    db.reresh(book)
     return book
