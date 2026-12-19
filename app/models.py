@@ -10,7 +10,7 @@ class User(Base):
     id :Mapped[int] = mapped_column(primary_key=True)
     name : Mapped[str] = mapped_column(String(100))
     email : Mapped[str] = mapped_column(String(100), unique=True, index=True)
-    hashed_password : Mapped[str] = mapped_column(String(80))
+    hashed_password : Mapped[str] = mapped_column(String(255))
     role : Mapped[str] = mapped_column(String(20), default='member')
     loans : Mapped[list["Loan"]] = relationship(back_populates="user")
 
