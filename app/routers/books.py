@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.deps import get_db
-from app.models import Book
-from app.schemas import BookOut
+from app.deps import get_db, require_librarian
+from app.models import Book, User
+from app.schemas import BookOut, BookCreate
 
 router = APIRouter(prefix="/books", tags=["books"])
 
@@ -38,3 +38,12 @@ def get_book(book_id:int,db:Session = Depends(get_db)):
     
 
 
+@router.post("",response_model=BookOut, status_code=status.HTTP_201_CREATED)
+def create_book(data:BookCreate, db:Session=Depends(get_db),librarian:User=Depends(require_librarian)):
+    if db.scalar(select(Book).where(Book.isbn==data.isbn)):
+        raise HTTPException(status_code=409, detail="ISBN already exists")
+    book =Book(**data.model_dump(), copies_available =data.copies_total)
+    db.add(book)
+    db.commit()
+    db.refresh(book)
+    return book
