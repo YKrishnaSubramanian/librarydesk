@@ -57,7 +57,7 @@ def update_book(book_id:int,data: BookUpdate, db: Session=Depends(get_db),librar
     if data.author is not None:
         book.author = data.author
     db.commit()
-    db.reresh(book)
+    db.refresh(book)
     return book
 
 
