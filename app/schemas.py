@@ -15,7 +15,7 @@ class UserOut(BaseModel):
         email : str
         role : str
 
-class token(BaseModel):
+class Token(BaseModel):
       access_token : str
       token_type : str = "bearer"
 
@@ -38,8 +38,8 @@ class BookOut(BaseModel):
       model_config = ConfigDict(from_attributes=True)
 
       id : int
-      title : int
-      author : int
+      title : str
+      author : str
       isbn : str
       copies_total : int
       copies_available : int

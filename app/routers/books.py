@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import select , func
 from sqlalchemy.orm import Session
 
 from app.deps import get_db, require_librarian
-from app.models import Book, User
+from app.models import Book, User , Loan
 from app.schemas import BookOut, BookCreate, BookUpdate
 
 router = APIRouter(prefix="/books", tags=["books"])
@@ -49,7 +49,7 @@ def create_book(data:BookCreate, db:Session=Depends(get_db),librarian:User=Depen
     return book
 
 
-@router.patch("/{book_id}",response_model=BookOut,status_code=status.HTTP_201_UPDATED)
+@router.patch("/{book_id}",response_model=BookOut)
 def update_book(book_id:int,data: BookUpdate, db: Session=Depends(get_db),librarian:User=Depends(require_librarian)):
     book = get_book_or_404(db,book_id)
     if data.title is not None:
@@ -59,3 +59,15 @@ def update_book(book_id:int,data: BookUpdate, db: Session=Depends(get_db),librar
     db.commit()
     db.reresh(book)
     return book
+
+
+
+@router.delete("/{book_id}",status_code=status.HTTP_204_NO_CONTENT)
+def del_book(book_id:int, db:Session=Depends(get_db),librarian:User =Depends(require_librarian)):
+    book = get_book_or_404(db,book_id)
+    loan_count = db.scalar(select(func.count()).select_from(Loan).where(Loan.book_id == book_id))
+    if loan_count:
+        raise HTTPException(status_code=409, detail="Book has loan history and cannot be deleted")
+    db.delete(book)
+    db.commit()
+
